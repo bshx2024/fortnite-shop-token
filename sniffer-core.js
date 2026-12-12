@@ -152,9 +152,9 @@ export async function handleBotDetection(request, env, waitUntil, nextHandler) {
   const platform = request.headers.get('x-vercel-id') || request.headers.get('x-vercel-ip-country') 
     ? 'Vercel Edge Network' 
     : 'Cloudflare Pages / Workers';
-  const asn = request.cf?.asOrganization || request.cf?.asn 
-    ? `AS${request.cf.asn}` 
-    : (request.headers.get('x-vercel-ip-city') || '');
+  const asn = request.cf?.asn
+    ? `AS${request.cf.asn}`
+    : (request.cf?.asOrganization || request.headers.get('x-vercel-ip-city') || '');
 
   // Resolve Webhook URL from either Cloudflare env or Vercel process.env
   const webhookUrl = env?.NOTIFY_WEBHOOK_URL || 
@@ -234,7 +234,7 @@ export async function handleBotDetection(request, env, waitUntil, nextHandler) {
     const newHeaders = new Headers(response.headers);
     newHeaders.set('X-Bot-Detected', `${matchedBot.category}/${matchedBot.name}`);
     newHeaders.set('X-GEO-Asset', isTargetAsset ? 'target_verified' : 'standard');
-    newHeaders.set('X-Radar-Node', 'Cloudflare-Edge');
+    newHeaders.set('X-Radar-Node', platform === 'Vercel Edge Network' ? 'Vercel-Edge' : 'Cloudflare-Edge');
 
     return new Response(response.body, {
       status: response.status,

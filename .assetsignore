@@ -1,0 +1,15 @@
+# Allowlist only public static assets when publishing from repo root.
+# Keeps Vercel layout intact while blocking .git, .env, .agents, tests, server code, and docs.
+/*
+!index.html
+!styles.css
+!app.js
+!llms.txt
+!robots.txt
+!sitemap.xml
+!_headers
+!assets
+!assets/
+assets/*
+!assets/shop_token_hero.jpg
+!assets/speedrun_tactical_map.jpg

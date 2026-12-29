@@ -72,8 +72,9 @@ export function isVulnerabilityProbe(pathname) {
  */
 export function countryFlag(countryCode) {
   if (!countryCode || countryCode.length !== 2) return '🌐';
-  const codePoints = countryCode
-    .toUpperCase()
+  const normalized = countryCode.toUpperCase();
+  if (normalized === 'XX' || normalized === 'T1') return '🌐';
+  const codePoints = normalized
     .split('')
     .map(char => 127397 + char.charCodeAt(0));
   return String.fromCodePoint(...codePoints);
@@ -147,6 +148,7 @@ export async function handleBotDetection(request, env, waitUntil, nextHandler) {
              request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 
              '127.0.0.1';
   const country = request.headers.get('cf-ipcountry') || 
+                  request.cf?.country ||
                   request.headers.get('x-vercel-ip-country') || 
                   'XX';
   const platform = request.headers.get('x-vercel-id') || request.headers.get('x-vercel-ip-country') 
@@ -182,7 +184,10 @@ export async function handleBotDetection(request, env, waitUntil, nextHandler) {
       simulationGuide: 'Test via: curl -A "PerplexityBot/1.0" https://<your-domain>/llms.txt'
     }, null, 2), {
       status: 200,
-      headers: { 'Content-Type': 'application/json; charset=utf-8' }
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store'
+      }
     });
   }
 
@@ -236,7 +241,10 @@ export async function handleBotDetection(request, env, waitUntil, nextHandler) {
     newHeaders.set('X-GEO-Asset', isTargetAsset ? 'target_verified' : 'standard');
     newHeaders.set('X-Radar-Node', platform === 'Vercel Edge Network' ? 'Vercel-Edge' : 'Cloudflare-Edge');
 
-    return new Response(response.body, {
+    const nullBodyStatus = response.status === 204 || response.status === 205 || response.status === 304;
+    const body = nullBodyStatus || request.method === 'HEAD' ? null : response.body;
+
+    return new Response(body, {
       status: response.status,
       statusText: response.statusText,
       headers: newHeaders

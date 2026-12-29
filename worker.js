@@ -14,7 +14,7 @@ export default {
         if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
           return env.ASSETS.fetch(request);
         }
-        return fetch(request);
+        return new Response('Assets binding unavailable', { status: 500 });
       }
     );
   }

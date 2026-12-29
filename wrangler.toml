@@ -1,11 +1,21 @@
 name = "fortnite-shop-token"
 main = "worker.js"
-compatibility_date = "2024-04-01"
+compatibility_date = "2026-12-29"
 
 [assets]
 directory = "."
 binding = "ASSETS"
+html_handling = "drop-trailing-slash"
+# Narrow Worker execution to match Vercel middleware (plus /api/crawl-status).
+# Static assets (CSS, JS, images, robots.txt, sitemap.xml) and unknown 404 paths bypass the Worker.
+run_worker_first = ["/", "/llms.txt", "/api/crawl-status"]
 
-# [vars]
-# Optional real-time webhook push for instant alerts:
-# NOTIFY_WEBHOOK_URL = "https://discord.com/api/webhooks/YOUR_WEBHOOK_ID/YOUR_TOKEN"
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+# Optional real-time webhook push for instant alerts (set as encrypted secrets, never plaintext):
+#   npx wrangler secret put NOTIFY_WEBHOOK_URL
+#   npx wrangler secret put DISCORD_WEBHOOK_URL (alias supported by sniffer-core.js)
